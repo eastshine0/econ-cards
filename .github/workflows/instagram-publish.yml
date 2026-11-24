@@ -1,0 +1,60 @@
+# 카드 루틴이 kr|us/YYYYMMDD/post.json 을 main 에 푸시하면 인스타그램에 바로 게시한다 (Buffer 대체, 무료).
+name: Instagram publish
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "kr/*/post.json"
+      - "us/*/post.json"
+  workflow_dispatch:
+    inputs:
+      folder:
+        description: "특정 폴더만 게시 (예: kr/20261125). 비우면 대기 중인 것 전부"
+        required: false
+      dry_run:
+        description: "게시하지 않고 검사만"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-publish   # 동시에 두 번 돌아 중복 게시되는 일 방지
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /kr/*/post.json
+            /kr/*/published.json
+            /us/*/post.json
+            /us/*/published.json
+
+      - name: Publish to Instagram
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+          FOLDER: ${{ inputs.folder }}
+        run: |
+          if [ -n "$FOLDER" ]; then python scripts/ig_publish.py "$FOLDER"
+          else python scripts/ig_publish.py --pending; fi
+
+      - name: Record result
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add --sparse kr/*/published.json us/*/published.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "published.json 기록 [skip ci]"
+            git push origin HEAD:main
+          fi
