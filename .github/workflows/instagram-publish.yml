@@ -1,4 +1,5 @@
-# 카드 루틴이 kr|us/YYYYMMDD/post.json 을 main 에 푸시하면 인스타그램에 바로 게시한다 (Buffer 대체, 무료).
+# 카드 루틴이 kr|us/YYYYMMDD/post.json(캐러셀)·reel.json(릴스)을 main 에 푸시하면 인스타그램에 바로 게시한다 (Buffer 대체, 무료).
+# reel.json 의 not_before(예약 시각)는 30분마다 도는 schedule 이 확인한다.
 name: Instagram publish
 
 on:
@@ -7,6 +8,10 @@ on:
     paths:
       - "kr/*/post.json"
       - "us/*/post.json"
+      - "kr/*/reel.json"
+      - "us/*/reel.json"
+  schedule:
+    - cron: "*/30 * * * *"
   workflow_dispatch:
     inputs:
       folder:
@@ -35,8 +40,12 @@ jobs:
             /scripts/
             /kr/*/post.json
             /kr/*/published.json
+            /kr/*/reel.json
+            /kr/*/published_reel.json
             /us/*/post.json
             /us/*/published.json
+            /us/*/reel.json
+            /us/*/published_reel.json
 
       - name: Publish to Instagram
         env:
@@ -53,8 +62,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add --sparse kr/*/published.json us/*/published.json 2>/dev/null || true
+          git add --sparse kr/*/published*.json us/*/published*.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "published.json 기록 [skip ci]"
-            git push origin HEAD:main
+            git pull -q --rebase origin main && git push origin HEAD:main
           fi

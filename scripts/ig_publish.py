@@ -12,6 +12,10 @@ post.json 형식
   "cover": "KR_20261125_slide1.jpg"            # 선택: 릴스 커버 이미지
 }
 
+같은 폴더의 reel.json 은 릴스 전용(형식은 post.json 과 같고 video 필수).
+  "not_before": "2026-12-14T20:30:00+09:00"    # 선택: 이 시각 전에는 게시하지 않음(예약)
+  결과는 published_reel.json 에 남는다. 예약 시각은 30분마다 도는 스케줄이 확인한다.
+
 환경 변수
   IG_ACCESS_TOKEN  (필수) Instagram 장기 액세스 토큰 — GitHub 저장소 Secret 에 저장
   IG_USER_ID       (선택) 비우면 'me'
@@ -81,28 +85,48 @@ def wait_ready(container_id: str, timeout_s: int):
     raise IGError(f"컨테이너 {container_id} 준비 시간 초과")
 
 
-def already_on_instagram(first_line: str):
-    """최근 게시물 중 캡션 첫 줄이 같은 게 있으면 그 게시물을 돌려준다 (중복 게시 = 스팸 신호 방지)."""
+KINDS = {"post": ("post.json", "published.json"),
+         "reel": ("reel.json", "published_reel.json")}
+MARKERS = ("🗓", "🎬")  # 루틴이 캡션 마지막 줄에 넣는 날짜 표시
+
+
+def already_on_instagram(caption: str):
+    """최근 게시물 중 같은 날짜 표시(마지막 줄) 또는 같은 첫 줄을 가진 게 있으면 돌려준다 (중복 게시 = 스팸 신호 방지)."""
+    lines = caption.splitlines()
+    first, last = lines[0], lines[-1].strip()
+    use_last = last.startswith(MARKERS)
     res = call("GET", f"{USER}/media", fields="id,caption,permalink,timestamp", limit="15")
     for m in res.get("data", []):
-        if (m.get("caption") or "").strip().splitlines()[:1] == [first_line]:
+        their = (m.get("caption") or "").strip().splitlines() or [""]
+        if (use_last and their[-1].strip() == last) or (not use_last and their[0] == first):
             return m
     return None
 
 
-def publish(folder: Path):
-    post_file = folder / "post.json"
-    done_file = folder / "published.json"
+def parse_time(s: str) -> datetime:
+    t = datetime.fromisoformat(s)
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+
+
+def publish(folder: Path, kind: str = "post"):
+    src, done = KINDS[kind]
+    post_file = folder / src
+    done_file = folder / done
     if done_file.exists():
         print(f"[skip] {folder}: 이미 게시됨 ({done_file})")
         return None
     post = json.loads(post_file.read_text(encoding="utf-8"))
+    if kind == "reel" and not post.get("video"):
+        raise IGError("reel.json 에 video 가 없습니다")
+    nb = post.get("not_before")
+    if nb and datetime.now(timezone.utc) < parse_time(nb) and os.environ.get("IGNORE_SCHEDULE") != "1":
+        print(f"[wait] {folder}/{src}: 예약 시각 {nb} 전이라 대기")
+        return None
     caption = post["caption"].strip()
     if len(caption) > 2200:
         raise IGError(f"캡션 {len(caption)}자 — 2,200자 초과")
     if caption.count("#") > 30:
         raise IGError("해시태그 30개 초과")
-    first_line = caption.splitlines()[0]
 
     video = post.get("video")
     images = post.get("images") or []
@@ -118,7 +142,7 @@ def publish(folder: Path):
     if not TOKEN:
         raise IGError("IG_ACCESS_TOKEN 이 비어 있습니다 (GitHub Secret 확인)")
 
-    dup = already_on_instagram(first_line)
+    dup = already_on_instagram(caption)
     if dup:
         print(f"[skip] 같은 첫 줄의 게시물이 이미 있음: {dup.get('permalink')}")
         result = {"status": "already_posted", **dup}
@@ -153,34 +177,40 @@ def publish(folder: Path):
 
 
 def pending(max_age_days=3):
-    """아직 published.json 이 없는 최근 post.json 폴더들 (오래된 건 실수로 올리지 않게 제외)."""
+    """아직 게시 기록이 없는 최근 post.json / reel.json 들 (오래된 건 실수로 올리지 않게 제외)."""
     today = datetime.now(timezone.utc).date()
     out = []
-    for post in sorted(Path(".").glob("*/[0-9]*/post.json")):
-        folder = post.parent
-        try:
-            d = datetime.strptime(folder.name, "%Y%m%d").date()
-        except ValueError:
-            continue
-        if (today - d).days <= max_age_days and not (folder / "published.json").exists():
-            out.append(str(folder))
+    for kind, (src, done) in KINDS.items():
+        for f in sorted(Path(".").glob(f"*/[0-9]*/{src}")):
+            folder = f.parent
+            try:
+                d = datetime.strptime(folder.name, "%Y%m%d").date()
+            except ValueError:
+                continue
+            if (today - d).days <= max_age_days and not (folder / done).exists():
+                out.append((folder, kind))
     return out
 
 
-def main(paths):
-    if paths == ["--pending"]:
-        paths = pending()
-        print(f"게시 대기: {paths or '없음'}")
+def main(args):
+    if args == ["--pending"]:
+        jobs = pending()
+        print(f"게시 대기: {[f'{f}/{KINDS[k][0]}' for f, k in jobs] or '없음'}")
+    else:
+        jobs = []
+        for a in args:  # 폴더(kr/20261211) 또는 파일(kr/20261211/reel.json)
+            p = Path(a)
+            if p.name in ("post.json", "reel.json"):
+                jobs.append((p.parent, "reel" if p.name == "reel.json" else "post"))
+            else:
+                jobs += [(p, k) for k, (src, _) in KINDS.items() if (p / src).exists()]
     failed = False
-    for p in paths:
-        folder = Path(p)
-        if folder.name == "post.json":
-            folder = folder.parent
+    for folder, kind in jobs:
         try:
-            publish(folder)
-        except Exception as e:  # 한 폴더 실패가 다른 폴더를 막지 않게
+            publish(folder, kind)
+        except Exception as e:  # 한 건 실패가 다른 건을 막지 않게
             failed = True
-            print(f"::error::{folder}: {e}")
+            print(f"::error::{folder}/{KINDS[kind][0]}: {e}")
     sys.exit(1 if failed else 0)
 
 
