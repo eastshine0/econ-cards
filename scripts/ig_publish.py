@@ -192,7 +192,24 @@ def pending(max_age_days=3):
     return out
 
 
+def check_token():
+    """게시 없이 토큰만 검사: 계정 이름과 24시간 게시 한도를 읽는다 (토큰 값은 출력하지 않음)."""
+    if not TOKEN:
+        raise IGError("IG_ACCESS_TOKEN 이 비어 있습니다 (GitHub Secret 확인)")
+    me = call("GET", USER, fields="user_id,username,account_type,media_count")
+    print(f"[check] 계정 @{me.get('username')} ({me.get('account_type')}), 게시물 {me.get('media_count')}개")
+    lim = call("GET", f"{USER}/content_publishing_limit", fields="config,quota_usage")
+    print(f"[check] 게시 한도: {json.dumps(lim.get('data', lim), ensure_ascii=False)}")
+
+
 def main(args):
+    if args == ["--check"]:
+        try:
+            check_token()
+        except Exception as e:
+            print(f"::error::토큰 검사 실패: {e}")
+            sys.exit(1)
+        return
     if args == ["--pending"]:
         jobs = pending()
         print(f"게시 대기: {[f'{f}/{KINDS[k][0]}' for f, k in jobs] or '없음'}")

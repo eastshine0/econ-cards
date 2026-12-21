@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       folder:
-        description: "특정 폴더만 게시 (예: kr/20261125). 비우면 대기 중인 것 전부"
+        description: "특정 폴더만 게시 (예: kr/20261125). 비우면 대기 중인 것 전부. check 면 토큰만 검사"
         required: false
       dry_run:
         description: "게시하지 않고 검사만"
@@ -54,7 +54,8 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
           FOLDER: ${{ inputs.folder }}
         run: |
-          if [ -n "$FOLDER" ]; then python scripts/ig_publish.py "$FOLDER"
+          if [ "$FOLDER" = "check" ]; then python scripts/ig_publish.py --check
+          elif [ -n "$FOLDER" ]; then python scripts/ig_publish.py "$FOLDER"
           else python scripts/ig_publish.py --pending; fi
 
       - name: Record result
