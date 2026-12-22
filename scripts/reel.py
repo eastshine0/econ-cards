@@ -8,6 +8,7 @@ m, dt, r = d.get("market", "KR").lower(), d["date"], d["reel"]
 ACC = "#ff3b3b" if m == "kr" else "#2f6bff"
 BG = "#f3f5fa" if m == "kr" else "#0d1117"
 FG = "#111827" if m == "kr" else "#e6edf3"
+EM = ACC if m == "kr" else "#ff5a5a"  # 미국장도 상승=빨강, 하락=파랑(한국식)
 SUBC = "#4b5563" if m == "kr" else "#9aa4b2"
 MK = "국장" if m == "kr" else "미국장"
 DL = f"{dt[4:6]}.{dt[6:8]}"
@@ -15,7 +16,7 @@ CTA = r.get("cta") or "매일 장마감 후<br><em>3줄</em>로 정리해요"
 beats = r["beats"][:3]
 CSS = f"""*{{margin:0;padding:0;box-sizing:border-box}}
 body{{width:1080px;height:1920px;font-family:'Noto Sans CJK KR','Noto Color Emoji',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 70px;letter-spacing:-2px;word-break:keep-all}}
-em{{font-style:normal;color:{ACC}}} em.b{{color:#2f6bff}}
+em{{font-style:normal;color:{EM}}} em.b{{color:#2f6bff}}
 .chip{{position:absolute;top:170px;left:0;right:0;font-size:40px;font-weight:700;letter-spacing:0}}
 .chip span{{padding:12px 30px;border-radius:40px}}
 .foot{{position:absolute;bottom:230px;left:0;right:0;font-size:38px;font-weight:700;letter-spacing:0}}
