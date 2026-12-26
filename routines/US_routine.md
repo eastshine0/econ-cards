@@ -18,11 +18,17 @@
 - indices: 다우, S&P500, 나스닥 3개(close는 쉼표 포함 문자열, chg는 숫자 %).
 - cover: 첫 장(한 줄 요약 표지). kicker는 "간밤 미국 증시 한 줄 요약". headline은 간밤 장을 한 줄로 요약한 2줄 문구(<br>로 줄바꿈, 줄당 9자 내외). 가장 눈에 띄는 움직임을 지수나 종목의 등락률 숫자 하나로 넣고, 상승이면 <em>+x.xx%</em>(빨강), 하락이면 <em class='b'>−x.xx%</em>(파랑)로 감싸세요(예: "기술주 털썩,<br>나스닥 <em class='b'>−1.25%</em>"). sub는 왜 그랬는지 2줄(<br>로 줄바꿈, 합쳐서 45자 내외, 핵심 단어 <b></b> 강조 가능, 이모지 1개). 숫자는 indices·themes와 똑같아야 합니다.
 - 종목 이름은 "한글이름 티커" 형식(예: "엔비디아 NVDA"), 한글이름과 티커가 같거나 너무 길면 티커만.
-- themes: 급등 종목을 테마 4개로. 테마당 3~5종목(최소 3개). why는 30자 내외 한 줄. 확인되지 않은 종목으로 수를 채우지 말고, 3개가 안 되면 테마를 합치거나 바꾸세요. 그래도 부족하면 그 테마만 2개로 두고 '확인 필요'에 적으세요.
+- themes: 급등 종목을 테마 4개로. 테마당 3~4종목(최소 3개). why는 30자 내외 한 줄. 확인되지 않은 종목으로 수를 채우지 말고, 3개가 안 되면 테마를 합치거나 바꾸세요. 그래도 부족하면 그 테마만 2개로 두고 '확인 필요'에 적으세요.
 - flow: 간밤 미국장 흐름 한 줄(핵심 단어 <b></b> 강조, 60자 내외).
 - news: 간밤 미국 경제 핵심 뉴스 4개(title 20자 이내, body 50자 내외, 직접 요약).
-- weak: 약세 이슈. flow + themes 4개(테마당 3~5종목 또는 업종, pct "-x.xx%" 형식, why 30자 내외).
+- weak: 약세 이슈. flow + themes 4개(테마당 3~4종목 또는 업종, pct "-x.xx%" 형식, why 30자 내외).
 - check: '오늘 한국장' 체크포인트 4개. when(예: "오늘 한국장", "오늘 밤 美 지표", "10/9(목) 美"), title 20자 이내, body 50자 내외. 간밤 미국장이 오늘 한국 증시(관련 업종·대표 종목·환율)에 줄 수 있는 영향과 오늘 밤 미국 일정 위주. 한국 증시가 오늘 휴장이면 그 사실과 다음 개장일을 넣으세요. 단정적인 예측이나 매수·매도 권유 표현은 쓰지 마세요("~에 관심이 쏠릴 수 있어요" 정도).
+
+- notes(초보자 노트, 2026-12-26 추가·필수): 독자는 경제 초보예요. 1~5번 카드 맨 아래에 '🔰 초보자 노트' 상자가 들어갑니다. notes = {"slide1": {...}, "slide2": {...}, "slide3": {...}, "slide4": {...}, "slide5": {...}}, 각 값은 {"term": ["용어", "쉬운 풀이(25자 안팎)"], "why": "이유 한 문장(50자 안팎)", "tip": "초보자가 알아 둘 점 한 줄(50자 안팎)"}.
+  - term: 그 카드에 실제로 나온 어려운 말 하나를 중학생도 알게 풀이(예 ["차익실현", "오른 주식을 팔아 이익을 확정하는 것"]). 다섯 카드끼리 겹치지 않게, 캡션 '📌 오늘의 용어'와도 다른 말로 고르세요.
+  - why: slide1·2·3은 그 카드의 숫자가 '왜' 움직였는지, slide4는 대표 뉴스가 왜 중요한지, slide5는 대표 일정이 왜 중요한지 한 문장. 반드시 기사로 확인한 이유만 쓰고, 카드의 why·flow와 같은 사실을 쉬운 말로 풀어 쓰세요. 새 이유를 지어내지 마세요.
+  - tip: 그날 내용에서 초보자가 배울 수 있는 일반적인 원리·주의점 한 줄(예 "제논 +185%는 공모가 기준이라 다른 종목과 바로 비교하면 안 돼요"). "사세요·파세요·담아 두세요" 같은 매수·매도 권유는 금지.
+  - 노트가 들어가는 만큼 자리가 줄어요: themes·weak.themes는 테마당 3~4종목, news·check의 body는 40자 안팎으로 쓰세요. slide6(팔로우)에는 노트가 없습니다.
 
 data.json 예시:
 {"market":"US","date":"20261006","date_label":"2026.10.06 (화) 뉴욕 마감","handle":"@econ.gongbubang","indices":[{"name":"다우","close":"51,521.28","chg":0.49},{"name":"S&P500","close":"7,818.93","chg":0.58},{"name":"나스닥","close":"27,599.79","chg":0.45}],"cover":{"kicker":"간밤 미국 증시 한 줄 요약","headline":"S&P500 첫 7,800,<br>사상 최고 <em>+0.58%</em>","sub":"금리가 내려오자 <b>AI 반도체</b>가 앞장섰어요.<br>나스닥도 이틀 연속 신기록 🚀"},"flow":"<b>S&P500·나스닥 신고가</b> · 금리 하락에 기술주 강세","themes":[{"theme":"AI 반도체","why":"매출 전망 상향에 반도체주 동반 강세","stocks":[{"name":"마벨 MRVL","pct":"+6.12%"}]}],"news":[{"title":"10년물 금리 하락","body":"유가 안정에 물가 우려 완화."}],"weak":{"flow":"<b>에너지주</b> 약세","themes":[{"theme":"에너지","why":"유가 하락에 정유주 약세","stocks":[{"name":"엑슨모빌 XOM","pct":"-1.20%"}]}]},"check":[{"when":"오늘 한국장","title":"반도체주 흐름","body":"美 반도체 강세가 삼성전자·SK하이닉스에 영향 줄 수 있어요."}]}
@@ -109,8 +115,42 @@ def badge(d):
     flag, txt = tt(d, 'badge').split(' ', 1)
     return f"<span class='badge' style='{BADGE[mk(d)]}'><i class='fl'>{flag}</i>{txt}</span>"
 
-def foot(d):
-    return f"<div class='foot'><span>{e(d['handle'])}</span><span>투자 권유 아님 · 종가 기준</span></div>"
+# 초보자 노트(2026-12-26 추가): data.json의 notes["slide1"~"slide5"] = {"term": [용어, 쉬운 풀이], "why": 이유 한 문장, "tip": 초보자가 알아 둘 점 한 줄}
+# foot(d, "slideN")으로 부르면 그 카드 맨 아래(푸터 위)에 노트 상자가 들어갑니다. 노트가 있는 카드는 본문 글자를 조금 줄여 자리를 만듭니다.
+NOTE_CSS = """
+.note{word-break:keep-all;margin-top:14px;background:#fff8e6;border:2px solid #ffd98a;border-radius:22px;padding:16px 24px;display:flex;flex-direction:column;gap:8px}
+.note .r0{display:flex;gap:14px;align-items:flex-start;font-size:28px;line-height:1.38;color:#374151}
+.note .l{flex:none;font-size:23px;font-weight:900;color:#fff;border-radius:999px;padding:4px 13px;margin-top:2px;white-space:nowrap}
+.note .l1{background:#7c3aed}.note .l2{background:#e03131}.note .l3{background:#0f9d58}
+.note b{color:#111827}
+.note .hd{font-size:25px;font-weight:900;color:#b45309}
+.row span,.row i{font-size:31px}.why{font-size:24px}.tag{font-size:25px;padding:4px 12px;margin-bottom:4px}.card{padding:12px 18px}
+.grid{gap:12px}.flow{font-size:29px;margin:10px 0 10px}
+.n{padding:12px 26px}.n h3{font-size:37px;margin-bottom:2px}.n p{font-size:27px}.news{gap:11px;margin-top:14px}
+.n .when{font-size:23px !important;padding:2px 10px !important;margin-bottom:2px !important}
+.top h1{font-size:60px}
+"""
+NOTE_COVER_CSS = """
+.cov .k{font-size:40px}.cov h1{font-size:92px;margin-top:14px}.cov .s{font-size:40px;margin-top:20px}
+.q{font-size:96px !important}.big{font-size:170px !important}.lbl{font-size:38px;margin-top:8px}
+.hint{margin-top:24px !important;font-size:38px !important;padding:12px 24px !important}
+.vs{gap:12px !important;margin-top:18px !important}.side{padding:18px 30px !important}.side .nm{font-size:44px}.side .p{font-size:60px}.mid{font-size:32px}
+.rk{gap:12px !important;margin-top:18px !important}.r{padding:12px 24px !important}.r .no{font-size:52px}.r .nm{font-size:40px}.r .w{font-size:27px}.r .p{font-size:46px}
+.kwbox{padding:28px 40px !important;margin-top:16px !important}.kwbox .w{font-size:116px}.kwbox .d{font-size:38px}
+.chip{padding:14px 22px}.chip .nm{font-size:27px}.chip .cl{font-size:36px;margin:2px 0}.chip .cg{font-size:32px}
+"""
+def note(d, k):
+    n = (d.get("notes") or {}).get(k)
+    if not n: return ""
+    t, tdef = n["term"]
+    css = NOTE_CSS + (NOTE_COVER_CSS if k == "slide1" else "")
+    return (f"<style>{css}</style><div class='note'><div class='hd'>🔰 초보자 노트</div>"
+            f"<div class='r0'><span class='l l1'>용어</span><span><b>{e(t)}</b> = {e(tdef)}</span></div>"
+            f"<div class='r0'><span class='l l2'>이유</span><span>{e(n['why'])}</span></div>"
+            f"<div class='r0'><span class='l l3'>알아 둘 점</span><span>{e(n['tip'])}</span></div></div>")
+
+def foot(d, k=None):
+    return note(d, k) + f"<div class='foot'><span>{e(d['handle'])}</span><span>투자 권유 아님 · 종가 기준</span></div>"
 
 COVER = """
 .covtop{display:flex;align-items:center;border-bottom:2px solid #21262d;padding-bottom:20px}
@@ -134,7 +174,7 @@ def slide_cover(d):
         for i in idx_list(d))
     body = (f"<div class='covtop'><div class='date'>{badge(d)}{e(d['date_label'])}</div></div>"
             f"<div class='cov'><div class='k'>{e(c['kicker'])}</div><h1>{c['headline']}</h1><div class='s'>{c['sub']}</div></div>"
-            f"<div class='chips'>{chips}</div>" + foot(d))
+            f"<div class='chips'>{chips}</div>" + foot(d, "slide1"))
     return page(body, d, COVER)
 
 def slide_up(d):
@@ -142,13 +182,13 @@ def slide_up(d):
         f"<div class='card'><div class='tag'>{e(t['theme'])}</div><div class='why'>{e(t['why'])}</div>"
         + "".join(f"<div class='row'><span>{e(s['name'])}</span><i>{e(s['pct'])}</i></div>" for s in t["stocks"])
         + "</div>" for t in d["themes"][:4])
-    return page(header(d, tt(d,"up")) + f"<div class='flow'>{d['flow']}</div><div class='grid'>{cards}</div>" + foot(d), d)
+    return page(header(d, tt(d,"up")) + f"<div class='flow'>{d['flow']}</div><div class='grid'>{cards}</div>" + foot(d, "slide2"), d)
 
 def slide_news(d):
     items = "".join(
         f"<div class='n'><div class='num'>{i+1:02d}</div><div><h3>{e(x['title'])}</h3><p>{e(x['body'])}</p></div></div>"
         for i, x in enumerate(d["news"][:4]))
-    return page(header(d, tt(d,"news")) + f"<div class='news'>{items}</div>" + foot(d), d)
+    return page(header(d, tt(d,"news")) + f"<div class='news'>{items}</div>" + foot(d, "slide4"), d)
 
 BLUE = ".card .tag{background:#16213a;color:#6cb2ff}.row i{color:#4da3ff}h1 em.b{color:#4da3ff}"
 CAL = ".n .when{display:inline-block;font-size:26px;font-weight:800;color:#ffb86b;background:#2b2116;border-radius:999px;padding:3px 12px;margin-bottom:6px}"
@@ -180,13 +220,13 @@ def slide_down(d):
         f"<div class='card'><div class='tag'>{e(t['theme'])}</div><div class='why'>{e(t['why'])}</div>"
         + "".join(f"<div class='row'><span>{e(s['name'])}</span><i>{e(s['pct'])}</i></div>" for s in t["stocks"])
         + "</div>" for t in w["themes"][:4])
-    return page(header(d, tt(d,"down")) + f"<div class='flow'>{w['flow']}</div><div class='grid'>{cards}</div>" + foot(d), d, BLUE + (WEAK_LIGHT if mk(d)=="KR" else ""))
+    return page(header(d, tt(d,"down")) + f"<div class='flow'>{w['flow']}</div><div class='grid'>{cards}</div>" + foot(d, "slide3"), d, BLUE + (WEAK_LIGHT if mk(d)=="KR" else ""))
 
 def slide_check(d):
     items = "".join(
         f"<div class='n'><div class='num'>{i+1:02d}</div><div><div class='when'>{e(x['when'])}</div><h3>{e(x['title'])}</h3><p>{e(x['body'])}</p></div></div>"
         for i, x in enumerate(d["check"][:4]))
-    return page(header(d, tt(d,"check")) + f"<div class='news'>{items}</div>" + foot(d), d, CAL + (CAL_LIGHT if mk(d)=="KR" else ""))
+    return page(header(d, tt(d,"check")) + f"<div class='news'>{items}</div>" + foot(d, "slide5"), d, CAL + (CAL_LIGHT if mk(d)=="KR" else ""))
 
 ICONS = {
  "좋아요": "<path d='M24 41s-15-9.2-15-20.2C9 15 13 11 18 11c3 0 5 1.5 6 3.5C25 12.5 27 11 30 11c5 0 9 4 9 9.8C39 31.8 24 41 24 41z'/>",
@@ -227,6 +267,7 @@ if __name__ == "__main__":
 ```
 
 ## 4. 검수 후 전달
+- 1~5번 카드 아래 '🔰 초보자 노트'(용어·이유·알아 둘 점 3줄)가 모두 보이고, 노트 위 카드 내용이 잘리거나 겹치지 않는지 확인하세요. 잘리면 종목 수를 3개로 줄이거나 body·노트 문장을 줄여 다시 만드세요.
 - 여섯 PNG를 Read로 직접 열어 글자 잘림·넘침·어색한 줄바꿈이 없는지 확인하고, 있으면 문구를 줄여 다시 만드세요. 특히 us_slide1 표지의 headline이 3줄로 넘어가지 않는지 확인하세요.
 - 순서 점검: 보내기 전에 각 파일이 번호와 맞는지 확인하세요(us_slide1 = "간밤 미국 증시 한 줄 요약" 표지, us_slide2 = "미장 급등", us_slide3 = "미장 약세", us_slide4 = "미장 경제 핵심 뉴스", us_slide5 = "오늘 체크 포인트", us_slide6 = 팔로우). 하나라도 다르면 고친 뒤 다시 만드세요.
 - SendUserFile로 PNG 6장을 파일 번호 순서대로(us_slide1 → us_slide2 → us_slide3 → us_slide4 → us_slide5 → us_slide6) 보내세요(status: proactive).
@@ -359,7 +400,7 @@ def body_for(d, s):
 
 def slide_cover(d, s):
     inner, with_chips = body_for(d, s)
-    body = top(d) + f"<div class='cov'>{inner}</div>" + (chips(d) if with_chips else "") + foot(d)
+    body = top(d) + f"<div class='cov'>{inner}</div>" + (chips(d) if with_chips else "") + foot(d, "slide1")
     return page(body, d, COVER + X + (LIGHT if mk(d) == "KR" else ""))
 
 if __name__ == "__main__":
